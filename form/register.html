@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inscription - Form Validation</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
+</head>
+<body>
+  <form id="registrationForm" method="post">
+    <h2>Inscrivez-vous</h2>
+    <div class="form-group fullname">
+      <label for="fullname">Nom complet</label>
+      <input type="text" id="fullname" name="fullname" placeholder="Entrez votre nom complet" required>
+    </div>
+    <div class="form-group email">
+      <label for="email">Adresse e-mail</label>
+      <input type="email" id="email" name="email" placeholder="Entrez votre adresse e-mail" required>
+    </div>
+    <div class="form-group telephone">
+      <label for="telephone">Téléphone</label>
+      <input type="tel" id="telephone" name="telephone" placeholder="Votre numéro de téléphone" required>
+    </div>
+    <div class="form-group blood-type">
+      <label for="bloodType">Groupe sanguin</label>
+      <select id="bloodType" name="bloodType" required>
+        <option value="" disabled selected>Choisissez votre groupe sanguin</option>
+        <option value="A+">A+</option>
+        <option value="A-">A-</option>
+        <option value="B+">B+</option>
+        <option value="B-">B-</option>
+        <option value="AB+">AB+</option>
+        <option value="AB-">AB-</option>
+        <option value="O+">O+</option>
+        <option value="O-">O-</option>
+      </select>
+    </div>
+    <div class="form-group locality">
+      <label for="locality">Localité</label>
+      <input type="text" id="locality" name="locality" placeholder="Entrez votre localité" required>
+    </div>
+    <div class="form-group password">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" name="password" placeholder="Entrez votre mot de passe" required>
+      <i id="pass-toggle-btn" class="fa-solid fa-eye" aria-label="Toggle password visibility"></i>
+    </div>
+    <div class="form-group submit-btn">
+      <input type="submit" value="Soumettre">
+    </div>
+    <div class="form-group">
+      <p>Déjà inscrit ? <a href="login.html">Connectez-vous ici</a></p>
+    </div>
+  </form>
+
+  <script>
+    // JavaScript pour basculer la visibilité du mot de passe
+    document.getElementById('pass-toggle-btn').addEventListener('click', function () {
+      const passwordField = document.getElementById('password');
+      const type = passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordField.setAttribute('type', type);
+      this.classList.toggle('fa-eye');
+      this.classList.toggle('fa-eye-slash');
+    });
+
+    // Fonction pour gérer la soumission du formulaire
+    document.getElementById('registrationForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+
+      const fullname = document.getElementById('fullname').value;
+      const email = document.getElementById('email').value;
+      const telephone = document.getElementById('telephone').value;
+      const bloodType = document.getElementById('bloodType').value;
+      const locality = document.getElementById('locality').value;
+      const password = document.getElementById('password').value;
+
+      const userData = {
+        fullname: fullname,
+        email: email,
+        telephone: telephone,
+        bloodType: bloodType,
+        locality: locality,
+        password: password
+      };
+
+      fetch('http://localhost:3000/users/addUser', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(userData)
+      })
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        } else {
+          return response.json().then(error => {
+            throw new Error(error.message);
+          });
+        }
+      })
+      .then(data => {
+        console.log('Success:', data);
+        alert('Inscription réussie !');
+        window.location.href = 'http://localhost/Aaa/form/login.html';
+      })
+      .catch((error) => {
+        console.error('Error:', error);
+        alert('Erreur lors de l\'inscription.');
+      });
+    });
+  </script>
+</body>
+</html>
